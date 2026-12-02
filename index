@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0b1020">
+  <title>3 en línea</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1020;--panel:#131b30;--panel2:#19243d;--line:#2a3858;--muted:#9aa8c7;--text:#f4f7ff;--a:#75e0cf;--b:#a99aff;--danger:#ff8295}
+    *{box-sizing:border-box} body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#27365d 0,transparent 52%),var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;display:grid;place-items:center;padding:22px}
+    .app{width:min(100%,510px)} header{text-align:center;margin-bottom:22px} .eyebrow{color:var(--a);font-size:.76rem;letter-spacing:.22em;text-transform:uppercase;font-weight:800}
+    h1{font-size:clamp(2.2rem,9vw,3.4rem);line-height:1;margin:9px 0 8px;letter-spacing:-.07em} h1 span{color:var(--a)} .sub{color:var(--muted);margin:0}
+    .card{background:linear-gradient(160deg,rgba(25,36,61,.96),rgba(17,25,44,.96));border:1px solid var(--line);border-radius:25px;padding:clamp(17px,5vw,25px);box-shadow:0 22px 70px #0005}
+    .status{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}.pill{display:inline-flex;align-items:center;gap:8px;background:#0b1327;border:1px solid var(--line);border-radius:999px;padding:8px 12px;color:var(--muted);font-size:.83rem}.dot{width:8px;height:8px;border-radius:50%;background:#f5bd65}.dot.on{background:var(--a);box-shadow:0 0 12px var(--a)}
+    .statusText{font-size:.9rem;color:var(--muted);text-align:right}
+    .players{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:17px}.player{border:1px solid var(--line);border-radius:16px;padding:12px;background:#0e172b;transition:.2s}.player.active{border-color:var(--a);box-shadow:0 0 0 1px #75e0cf33 inset}.player b{display:block;font-size:.78rem;color:var(--muted);font-weight:600}.player strong{font-size:1.45rem}.x{color:var(--a)}.o{color:var(--b)}
+    .board{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:390px;margin:0 auto 18px;aspect-ratio:1}.cell{border:1px solid #344361;background:linear-gradient(145deg,#1b2946,#121c32);border-radius:18px;color:var(--text);font-size:clamp(2.7rem,13vw,4.7rem);font-weight:800;display:grid;place-items:center;cursor:pointer;transition:transform .16s,border-color .16s,background .16s;min-width:0;touch-action:manipulation}.cell:active{transform:scale(.95)}.cell:disabled{cursor:default}.cell:not(:disabled):hover{border-color:var(--a);background:#203453}.cell.mark{animation:pop .22s ease-out}.cell.win{background:#1c3b48;border-color:var(--a);animation:pulse .7s ease-in-out infinite alternate}
+    @keyframes pop{from{transform:scale(.7);opacity:.4}to{transform:scale(1);opacity:1}}@keyframes pulse{to{box-shadow:0 0 22px #75e0cf44}}
+    .message{text-align:center;min-height:28px;font-weight:650;margin:4px 0 16px}.message small{display:block;color:var(--muted);font-weight:400;font-size:.83rem}
+    .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{border:0;border-radius:13px;padding:13px 14px;font-weight:750;font-size:.94rem;cursor:pointer;transition:transform .15s,filter .15s}.btn:active{transform:scale(.98)}.primary{background:var(--a);color:#08201e}.secondary{background:#263451;color:var(--text);border:1px solid #3a4b6e}.btn:disabled{opacity:.45;cursor:not-allowed}
+    .setup{display:grid;gap:12px;margin-top:17px}.setup p{margin:0;color:var(--muted);font-size:.9rem}.divider{display:flex;align-items:center;gap:12px;color:#71809f;font-size:.78rem;text-transform:uppercase;letter-spacing:.12em}.divider:before,.divider:after{content:"";height:1px;background:var(--line);flex:1}
+    .joinrow{display:flex;gap:8px}.joinrow input{min-width:0;flex:1;background:#0b1327;border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--text);font:inherit}
+    .hidden{display:none!important}.foot{text-align:center;color:#7785a5;font-size:.75rem;margin:15px 8px 0}.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);background:#f4f7ff;color:#111a2d;border-radius:999px;padding:10px 16px;font-size:.85rem;font-weight:700;opacity:0;pointer-events:none;transition:.2s}.toast.show{opacity:1;transform:translate(-50%,0)}
+    @media(max-width:390px){body{padding:12px}.card{border-radius:20px}.cell{border-radius:14px;gap:7px}.actions{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<main class="app">
+  <header><div class="eyebrow">DUELLO ONLINE</div><h1>3 en <span>línea.</span></h1><p class="sub">Dos jugadores. Un tablero. Una victoria.</p></header>
+  <section class="card">
+    <div class="status"><div class="pill"><i id="dot" class="dot"></i><span id="connection">Sin conexión</span></div><div class="statusText" id="roomLabel">Crea una partida para empezar</div></div>
+    <div class="players">
+      <div class="player" id="playerX"><b>JUGADOR 1</b><strong class="x">X</strong><span id="nameX" style="color:var(--muted);font-size:.8rem">Anfitrión</span></div>
+      <div class="player" id="playerO"><b>JUGADOR 2</b><strong class="o">O</strong><span id="nameO" style="color:var(--muted);font-size:.8rem">Invitado</span></div>
+    </div>
+    <div class="board" id="board" aria-label="Tablero de tres en línea">
+      <button class="cell" data-i="0" aria-label="Casilla 1"></button><button class="cell" data-i="1" aria-label="Casilla 2"></button><button class="cell" data-i="2" aria-label="Casilla 3"></button>
+      <button class="cell" data-i="3" aria-label="Casilla 4"></button><button class="cell" data-i="4" aria-label="Casilla 5"></button><button class="cell" data-i="5" aria-label="Casilla 6"></button>
+      <button class="cell" data-i="6" aria-label="Casilla 7"></button><button class="cell" data-i="7" aria-label="Casilla 8"></button><button class="cell" data-i="8" aria-label="Casilla 9"></button>
+    </div>
+    <div class="message" id="message">Crea una partida o únete con un enlace.<small>El anfitrión juega con X.</small></div>
+    <div class="actions"><button class="btn primary" id="newGame" type="button">Nueva partida</button><button class="btn secondary" id="share" type="button" disabled>Copiar enlace</button></div>
+    <div class="setup" id="joinSetup">
+      <div class="divider">o únete a una partida</div>
+      <p>Abre el enlace que te compartieron o pega aquí el código de la sala.</p>
+      <div class="joinrow"><input id="roomInput" placeholder="Código de sala" autocomplete="off" maxlength="40"><button class="btn secondary" id="join" type="button">Unirme</button></div>
+    </div>
+  </section>
+  <p class="foot">Funciona en navegadores modernos. Ambos jugadores necesitan conexión a internet.</p>
+</main>
+<div class="toast" id="toast"></div>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const cells = [...document.querySelectorAll('.cell')];
+  const params = new URLSearchParams(location.search);
+  const roomFromUrl = params.get('room');
+  let peer=null, conn=null, role=null, roomId=null, board=Array(9).fill(''), turn='X', winner=null, active=false, hostReady=false;
+  const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  function toast(t){$('toast').textContent=t;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2200)}
+  function setConnection(ok,t){$('dot').classList.toggle('on',ok);$('connection').textContent=t}
+  function send(type,extra={}){if(conn&&conn.open)conn.send({type,...extra})}
+  function result(){for(const line of wins){const [a,b,c]=line;if(board[a]&&board[a]===board[b]&&board[a]===board[c])return {winner:board[a],line}}return board.every(Boolean)?{winner:'draw',line:[]}:null}
+  function render(){
+    const r=result(); winner=r?.winner||null;
+    cells.forEach((el,i)=>{el.textContent=board[i];el.classList.toggle('mark',!!board[i]);el.classList.toggle('win',!!r&&r.line.includes(i));el.classList.toggle('xmark',board[i]==='X');el.disabled=!active||!!winner||!!board[i]||((role==='host'?'X':'O')!==turn)});
+    $('playerX').classList.toggle('active',active&&!winner&&turn==='X');$('playerO').classList.toggle('active',active&&!winner&&turn==='O');
+    if(!active){$('message').textContent='Esperando a que se conecte el otro jugador.'}
+    else if(winner==='draw')$('message').textContent='¡Empate!'; else if(winner)$('message').textContent=`¡${winner==='X'?'Jugador 1':'Jugador 2'} gana!`;
+    else $('message').textContent=`Turno de ${turn} · ${turn==='X'?'Jugador 1':'Jugador 2'}`;
+    $('roomLabel').textContent=roomId?`Sala ${roomId.slice(0,8)}`:'Crea una partida para empezar';
+    $('share').disabled=role!=='host'||!roomId;
+  }
+  function state(){return {board,turn,active}}
+  function applyState(s){if(!s||!Array.isArray(s.board)||s.board.length!==9)return;board=s.board;turn=s.turn;active=!!s.active;render()}
+  function reset(){board=Array(9).fill('');turn='X';winner=null;render()}
+  function makePeer(id){
+    return new Promise((resolve,reject)=>{
+      peer=new Peer(id||undefined,{host:'0.peerjs.com',port:443,path:'/',secure:true,debug:1});
+      peer.on('open',id=>resolve(id));peer.on('error',e=>{setConnection(false,'Error de conexión');toast(e.type==='peer-unavailable'?'No se encontró esa sala.':'No se pudo conectar. Reintenta.');reject(e)});
+      peer.on('disconnected',()=>setConnection(false,'Reconectando…'));
+    });
+  }
+  function attachConnection(c){
+    conn=c;
+    conn.on('open',()=>{setConnection(true,'Conectado');active=true;if(role==='host'){send('state',{state:state()})}else send('ready');render();});
+    conn.on('data',msg=>{
+      if(!msg||!msg.type)return;
+      if(role==='host'){
+        if(msg.type==='move'&&active&&msg.mark==='O'&&turn==='O'&&!winner&&Number.isInteger(msg.i)&&!board[msg.i]){board[msg.i]='O';turn='X';render();send('state',{state:state()})}
+        if(msg.type==='reset'){reset();send('state',{state:state()})}
+      }else{
+        if(msg.type==='state')applyState(msg.state);
+        if(msg.type==='start'){active=true;reset();send('state',{state:state()})}
+      }
+    });
+    conn.on('close',()=>{active=false;setConnection(false,'Rival desconectado');render()});
+    conn.on('error',()=>{active=false;setConnection(false,'Conexión interrumpida');render()});
+  }
+  async function hostGame(){
+    cleanup();role='host';setConnection(false,'Creando sala…');$('joinSetup').classList.add('hidden');
+    try{roomId=await makePeer();hostReady=true;setConnection(false,'Esperando rival');peer.on('connection',c=>{if(conn&&conn.open){c.close();return}attachConnection(c);});history.replaceState({},'',location.pathname);$('message').textContent='Comparte el enlace para invitar a tu rival.';render();$('share').disabled=false;}
+    catch(e){cleanup(false);$('joinSetup').classList.remove('hidden')}
+  }
+  async function joinGame(id){
+    cleanup();role='guest';roomId=id.trim();if(!roomId){toast('Introduce un código de sala.');return}
+    $('joinSetup').classList.add('hidden');setConnection(false,'Conectando…');
+    try{await makePeer();const c=peer.connect(roomId,{reliable:true});attachConnection(c);c.on('open',()=>{history.replaceState({},'',location.pathname+'?room='+encodeURIComponent(roomId));});}
+    catch(e){$('joinSetup').classList.remove('hidden')}
+  }
+  function cleanup(destroy=true){if(conn){conn.close();conn=null}if(peer&&destroy){peer.destroy();peer=null}role=null;roomId=null;active=false;hostReady=false;reset();$('share').disabled=true;$('joinSetup').classList.remove('hidden')}
+  cells.forEach(el=>el.addEventListener('click',()=>{const i=+el.dataset.i;if(!active||winner||board[i])return;const mark=role==='host'?'X':'O';if(turn!==mark)return;board[i]=mark;turn=mark==='X'?'O':'X';render();if(role==='host')send('state',{state:state()});else send('move',{i,mark})}));
+  $('newGame').addEventListener('click',()=>{if(!role||!peer){hostGame();return}if(role==='host'){reset();active=!!(conn&&conn.open);render();send('state',{state:state()})}else{send('reset');toast('Solicitando nueva partida…')}});
+  $('share').addEventListener('click',async()=>{const url=location.origin+location.pathname+'?room='+encodeURIComponent(roomId);try{if(navigator.share)await navigator.share({title:'Mi partida de 3 en línea',text:'¡Juega conmigo!',url});else{await navigator.clipboard.writeText(url);toast('¡Enlace copiado!')}}catch(e){try{await navigator.clipboard.writeText(url);toast('¡Enlace copiado!')}catch(_){prompt('Copia este enlace:',url)}}});
+  $('join').addEventListener('click',()=>joinGame($('roomInput').value));
+  $('roomInput').addEventListener('keydown',e=>{if(e.key==='Enter')joinGame($('roomInput').value)});
+  if(roomFromUrl){$('roomInput').value=roomFromUrl;joinGame(roomFromUrl)}
+  render();
+})();
+</script>
+</body>
+</html>
