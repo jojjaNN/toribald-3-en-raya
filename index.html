@@ -11,7 +11,7 @@
 :root{--red:#e51e2a;--ink:#171717;--white:#fff}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;font-family:Nunito,system-ui,sans-serif;color:white;background:#171313}
-body:before{content:"";position:fixed;inset:0;background:linear-gradient(90deg,rgba(8,7,9,.68),rgba(8,7,9,.38)),url("fondo2.webp") center 37%/cover no-repeat;z-index:-2}
+body:before{content:"";position:fixed;inset:0;background:linear-gradient(90deg,rgba(8,7,9,.68),rgba(8,7,9,.38)),url("fondo.webp") center 37%/cover no-repeat;z-index:-2}
 body:after{content:"";position:fixed;inset:0;background:rgba(0,0,0,.18);backdrop-filter:blur(1px);z-index:-1}
 main{width:min(100% - 28px,650px);margin:auto;min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:28px 0;gap:18px}
 header{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px}
@@ -23,8 +23,8 @@ h1 span{color:var(--red)}
 .player.x strong{color:#ff2834}.player.o strong{color:#fff}
 .status{width:100%;padding:12px 16px;text-align:center;background:#120d0de0;border:1px solid #ffffff70;border-radius:15px;font-weight:800;box-shadow:0 8px 30px #0005;backdrop-filter:blur(12px)}
 .board{width:min(88vw,470px);aspect-ratio:1;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.cell{border:2px solid #fff9;border-radius:18px;background:#ffffff20;backdrop-filter:blur(8px);display:grid;place-items:center;cursor:pointer;transition:transform .15s,background .15s,box-shadow .15s;min-width:0}
-.cell:hover:empty{background:#ffffff35;transform:scale(1.025)}
+.cell{border:1px solid transparent;border-radius:18px;background:transparent;backdrop-filter:none;display:grid;place-items:center;cursor:pointer;transition:transform .15s,background .15s,box-shadow .15s;min-width:0}
+.cell:hover:empty{background:#ffffff08;transform:scale(1.015)}
 .cell:disabled{cursor:default}
 .mark{font-family:"Comic Sans MS","Segoe Print",cursive;font-size:clamp(4rem,18vw,7.7rem);font-weight:900;line-height:1;transform:rotate(-8deg);user-select:none}
 .mark.x{color:#ed1724;text-shadow:2px 2px 0 #7e080e,-1px -1px 0 #ff7279; -webkit-text-stroke:1px #9c1018}
