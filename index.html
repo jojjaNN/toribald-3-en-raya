@@ -26,9 +26,11 @@ h1 span{color:var(--red)}
 .cell{border:1px solid transparent;border-radius:18px;background:transparent;backdrop-filter:none;display:grid;place-items:center;cursor:pointer;transition:transform .15s,background .15s,box-shadow .15s;min-width:0}
 .cell:hover:empty{background:#ffffff08;transform:scale(1.015)}
 .cell:disabled{cursor:default}
-.mark{font-family:"Comic Sans MS","Segoe Print",cursive;font-size:clamp(4rem,18vw,7.7rem);font-weight:900;line-height:1;transform:rotate(-8deg);user-select:none}
-.mark.x{color:#ed1724;text-shadow:2px 2px 0 #7e080e,-1px -1px 0 #ff7279; -webkit-text-stroke:1px #9c1018}
-.mark.o{color:#111;text-shadow:1px 2px 0 #777,-1px -1px 0 #eee;-webkit-text-stroke:1.5px #050505}
+.mark{display:grid;place-items:center;width:88%;height:88%;user-select:none;filter:drop-shadow(1px 2px 1px #0005)}
+.mark svg{width:100%;height:100%;overflow:visible}
+.mark.x svg,.mark.o svg{filter:url(#pencilRough)}
+@keyframes pencilIn{from{opacity:0;transform:scale(.82) rotate(-5deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+.mark{animation:pencilIn .18s ease-out both}
 .actions{width:100%;display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 button.action{border:1px solid #fff9;border-radius:999px;padding:12px 20px;background:#171313e8;color:white;font:800 1rem Nunito;cursor:pointer;box-shadow:0 5px 18px #0005}
 button.action.primary{background:var(--red);border-color:#ff6c73}
@@ -62,7 +64,17 @@ const params=new URLSearchParams(location.search),joinId=params.get('room');
 function render(){
  boardEl.innerHTML='';
  cells.forEach((v,i)=>{const b=document.createElement('button');b.className='cell';b.disabled=!!v||finished||!connected||turn!==myMark;b.setAttribute('aria-label',`Casilla ${i+1}`);
- if(v){const s=document.createElement('span');s.className='mark '+(v==='X'?'x':'o');s.textContent=v==='X'?'✕':'◯';b.appendChild(s)}
+ if(v){
+   const s=document.createElement('span');s.className='mark '+(v==='X'?'x':'o');
+   const svgNS='http://www.w3.org/2000/svg';
+   const svg=document.createElementNS(svgNS,'svg');svg.setAttribute('viewBox','0 0 100 100');svg.setAttribute('aria-hidden','true');
+   if(v==='X'){
+     svg.innerHTML='<defs><filter id="pencilRough"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="8" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="1.7" xChannelSelector="R" yChannelSelector="G"/></filter></defs><path d="M17 13 Q20 15 28 23 L83 82 M78 12 Q70 23 62 34 L18 86" fill="none" stroke="#8f0710" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 12 Q22 18 30 25 L85 84 M80 10 Q70 24 61 36 L16 88" fill="none" stroke="#e21b29" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 14 L82 80 M77 13 L20 84" fill="none" stroke="#ff5960" stroke-width="1.5" stroke-linecap="round" opacity=".8"/>';
+   }else{
+     svg.innerHTML='<defs><filter id="pencilRough"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="5" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="1.5" xChannelSelector="R" yChannelSelector="G"/></filter></defs><path d="M50 8 C75 7 91 25 91 50 C92 76 75 92 50 92 C24 92 8 75 8 50 C8 24 25 9 50 8 Z" fill="none" stroke="#050505" stroke-width="9" stroke-linecap="round"/><path d="M50 8 C75 7 91 25 91 50 C92 76 75 92 50 92 C24 92 8 75 8 50 C8 24 25 9 50 8 Z" fill="none" stroke="#242424" stroke-width="5.5" stroke-linecap="round"/><path d="M48 11 C25 10 11 27 11 50 C11 72 27 88 49 89" fill="none" stroke="#777" stroke-width="1.4" stroke-linecap="round" opacity=".7"/>';
+   }
+   s.appendChild(svg);b.appendChild(s);
+ }
  b.addEventListener('click',()=>play(i));boardEl.appendChild(b)});
  statusEl.textContent=!connected?'Esperando conexión…':finished?(winner()?'Ganó '+winner():'Empate'):('Turno de '+(turn===myMark?'tu jugador ('+myMark+')':'oponente ('+turn+')'));
 }
